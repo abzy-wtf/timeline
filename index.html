@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b0c0e" />
+  <title>Summer of 2077: REDirected Playthrough Timeline</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0c0e'/%3E%3Cpath d='M12 16h40v8H20v8h28v8H20v8h32v8H12z' fill='%23fcee0a'/%3E%3Ccircle cx='50' cy='16' r='5' fill='%234df3ff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --panel: #160b0f;
+      --panel-2: #1f0e14;
+      --border: rgba(243, 61, 75, 0.38);
+      --red: #f33d4b;
+      --yellow: #fcee0a;
+      --cyan: #4df3ff;
+      --green: #4dff9b;
+      --pink: #ff79c6;
+      --amber: #ffb86c;
+      --text: #f2e8eb;
+      --muted: #a49399;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(243, 61, 75, 0.12), transparent 42%),
+        radial-gradient(circle at 85% 90%, rgba(77, 243, 255, 0.08), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.42;
+      font-size: 15px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sticky-hud {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 12, 14, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    .hud-inner { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 7px; }
+    .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .hud-stats { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; }
+    .badge {
+      padding: 2px 7px;
+      border: 1px solid rgba(77, 243, 255, 0.4);
+      background: rgba(77, 243, 255, 0.1);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    .badge.yellow { border-color: rgba(252, 238, 10, 0.45); background: rgba(252, 238, 10, 0.12); color: var(--yellow); }
+    .badge.red { border-color: rgba(243, 61, 75, 0.5); background: rgba(243, 61, 75, 0.14); color: var(--red); }
+    .hud-actions { display: flex; gap: 6px; }
+    .btn-sm {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+      min-height: 34px;
+      text-transform: uppercase;
+    }
+    .btn-sm:hover, .btn-sm.active { border-color: var(--cyan); color: var(--cyan); }
+    .btn-sm.primary { background: var(--red); color: #090608; border-color: var(--red); font-weight: 700; }
+    .progress-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), var(--yellow), var(--cyan)); transition: width 0.2s ease; }
+
+    header, main, footer { max-width: 960px; margin: 0 auto; padding-left: 12px; padding-right: 12px; }
+    header { padding-top: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    h1 { margin: 0 0 4px; font-size: clamp(20px, 5vw, 28px); color: var(--yellow); letter-spacing: 0.04em; text-transform: uppercase; }
+    .tagline { margin: 0; color: var(--muted); font-size: 14px; }
+
+    main { padding-top: 14px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 14px; }
+    .panel {
+      background: linear-gradient(160deg, var(--panel-2) 0%, var(--panel) 100%);
+      border: 1px solid var(--border);
+      padding: 12px;
+    }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+    .panel-title { font-size: 14px; font-weight: 700; color: var(--yellow); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
+    .flags-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+    .flag-field { display: flex; flex-direction: column; gap: 4px; }
+    .flag-field label { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .flag-field select, .custom-input {
+      background: #0e0a0c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 40px;
+    }
+    .guard-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .flag-check { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .flag-check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--cyan); flex-shrink: 0; }
+    .reaper-box {
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid rgba(243, 61, 75, 0.45);
+      background: rgba(243, 61, 75, 0.07);
+      font-size: 13px;
+    }
+    .timer-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-family: var(--mono); }
+    .timer-val { font-size: 18px; font-weight: 700; color: var(--yellow); min-width: 58px; }
+
+    .custom-form, .sync-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .custom-form input[type="text"] { flex: 1 1 200px; }
+
+    .toolbar { display: flex; flex-direction: column; gap: 8px; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      min-height: 34px;
+    }
+    .pill.active { background: rgba(77, 243, 255, 0.12); color: var(--cyan); border-color: var(--cyan); }
+    .search-row input[type="search"] {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      font-family: var(--mono);
+      font-size: 13px;
+      min-height: 40px;
+    }
+
+    .act-card { border: 1px solid var(--border); background: rgba(22, 11, 15, 0.72); }
+    .act-head {
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(243, 61, 75, 0.09);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .act-head h2 { margin: 0; font-size: 14px; color: var(--yellow); letter-spacing: 0.04em; text-transform: uppercase; }
+    .act-body { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .act-card.collapsed .act-body { display: none; }
+
+    .day-card { border: 1px solid rgba(255, 255, 255, 0.1); background: #10090c; }
+    .day-head {
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .day-title { font-weight: 700; font-size: 15px; color: #fff; }
+    .day-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .day-guard {
+      padding: 7px 11px;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .day-card.collapsed .day-items, .day-card.collapsed .day-guard { display: none; }
+    .day-card.collapsed .day-head { border-bottom: none; }
+
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 10px 11px;
+      min-height: 44px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+    }
+    .task-row:last-child { border-bottom: none; }
+    .task-row.is-done { opacity: 0.52; }
+    .task-row.is-done .task-label { text-decoration: line-through; color: var(--muted); }
+    .task-row.is-sleep { background: rgba(77, 243, 255, 0.04); }
+    .task-row input[type="checkbox"] { width: 20px; height: 20px; margin-top: 1px; flex-shrink: 0; accent-color: var(--cyan); cursor: pointer; }
+    .task-content { flex: 1; min-width: 0; }
+    .task-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .task-label { font-weight: 600; font-size: 15px; color: var(--text); }
+    .task-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .tag { font-family: var(--mono); font-size: 10px; padding: 1px 5px; text-transform: uppercase; border: 1px solid rgba(255, 255, 255, 0.16); color: var(--muted); }
+    .tag.main { color: var(--yellow); border-color: rgba(252, 238, 10, 0.4); background: rgba(252, 238, 10, 0.08); }
+    .tag.side, .tag.gig { color: var(--red); border-color: rgba(243, 61, 75, 0.45); background: rgba(243, 61, 75, 0.08); }
+    .tag.hustle { color: var(--amber); border-color: rgba(255, 184, 108, 0.45); background: rgba(255, 184, 108, 0.08); }
+    .tag.pl { color: var(--pink); border-color: rgba(255, 121, 198, 0.45); background: rgba(255, 121, 198, 0.08); }
+    .tag.zen { color: var(--green); border-color: rgba(77, 255, 155, 0.45); background: rgba(77, 255, 155, 0.08); }
+    .tag.sleep { color: var(--cyan); border-color: rgba(77, 243, 255, 0.45); background: rgba(77, 243, 255, 0.1); }
+    .tag.custom { color: var(--green); border-color: rgba(77, 255, 155, 0.45); }
+    .tag.missable { color: var(--red); border-color: rgba(243, 61, 75, 0.55); background: rgba(243, 61, 75, 0.12); }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #141a1e;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      padding: 8px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      z-index: 60;
+      display: none;
+    }
+    .hidden { display: none !important; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      padding-bottom: 28px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sticky-hud">
+    <div class="hud-inner">
+      <div class="hud-top">
+        <div class="hud-stats">
+          <span class="badge yellow" id="hud-pct">0%</span>
+          <span id="hud-count">0 / 0</span>
+          <span class="badge" id="hud-day">Day -3</span>
+          <span class="badge red" id="hud-relic">Pre-Heist</span>
+        </div>
+        <div class="hud-actions">
+          <button type="button" class="btn-sm" id="btn-jump">Next</button>
+          <button type="button" class="btn-sm" id="btn-hide-done">Hide Done</button>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <header>
+    <h1>Summer of 2077</h1>
+    <p class="tagline">Ex-Corpo V &middot; 45-Day Post-Recovery / 60-Day Relic Clock &middot; REDirected Single Source of Truth (131 nodes)</p>
+  </header>
+
+  <main>
+    <section class="panel" id="flags-panel">
+      <div class="panel-head" id="flags-toggle">
+        <h2 class="panel-title">Run Flags, Guardrails &amp; 5:08 Reaper Timer</h2>
+        <span class="day-meta" id="flags-caret">Hide</span>
+      </div>
+      <div id="flags-body">
+        <div class="flags-grid">
+          <div class="flag-field">
+            <label for="flag-blackwall">Blackwall Craft (Post-Cynosure)</label>
+            <select id="flag-blackwall">
+              <option value="Undecided">Undecided</option>
+              <option value="Erebus">Erebus</option>
+              <option value="Canto">Militech Canto Mk.6</option>
+            </select>
+          </div>
+          <div class="flag-field">
+            <label for="flag-takemura">Takemura (Day 39)</label>
+            <select id="flag-takemura">
+              <option value="Saved">Saved</option>
+              <option value="Lost">Lost</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="guard-list">
+          <label class="flag-check"><input type="checkbox" id="g-jotaro" /><span>Monster Hunt cleared before Clouds (Day 3 &rarr; Woodman leverage)</span></label>
+          <label class="flag-check"><input type="checkbox" id="g-coaster" /><span>Love Rollercoaster + Bible Church pass before Disasterpiece (Day 4)</span></label>
+          <label class="flag-check"><input type="checkbox" id="g-nash" /><span>Ghost Town: declined Panam's detour after Nash (Day 11)</span></label>
+          <label class="flag-check"><input type="checkbox" id="g-exfactor" /><span>Ex-Factor: declined Judy's Clouds takeover (Day 19)</span></label>
+          <label class="flag-check"><input type="checkbox" id="g-monks" /><span>Losing My Religion non-lethal (Day 19 &rarr; Day 40 Bardo #5)</span></label>
+          <label class="flag-check"><input type="checkbox" id="g-saul" /><span>With a Little Help from My Friends: told Saul about Panam's raid (Day 28)</span></label>
+          <label class="flag-check"><input type="checkbox" id="g-cynosure" /><span>Cynosure 3/3 looted: Erebus + Canto [714212] + Cerberus Core (Day 36)</span></label>
+          <label class="flag-check"><input type="checkbox" id="g-reaper" /><span>Oil Fields 3-line Reaper lock confirmed (Day 42)</span></label>
+        </div>
+
+        <div class="reaper-box">
+          <div><strong>Day 42 Oil Fields:</strong> 1) <em>"Nah, fucked that up too."</em> &rarr; 2) <em>"What do you want from me?"</em> &rarr; 3) <em>"Ok. But as second chances go, this is your last."</em></div>
+          <div class="timer-row">
+            <span>Misty's Rooftop Timer:</span>
+            <span class="timer-val" id="reaper-timer">05:08</span>
+            <button type="button" class="btn-sm primary" id="btn-timer-start">Start</button>
+            <button type="button" class="btn-sm" id="btn-timer-reset">Reset</button>
+          </div>
+        </div>
+
+        <form class="custom-form" id="custom-form">
+          <input type="text" class="custom-input" id="custom-input" placeholder="Add custom task / reminder..." maxlength="120" />
+          <button type="submit" class="btn-sm primary">+ Add</button>
+        </form>
+
+        <div class="sync-row">
+          <button type="button" class="btn-sm" id="btn-copy-sync">Copy Sync URL</button>
+          <button type="button" class="btn-sm" id="btn-export">Export JSON</button>
+          <button type="button" class="btn-sm" id="btn-import">Import JSON</button>
+          <input type="file" id="import-file" accept=".json,application/json" class="hidden" />
+          <button type="button" class="btn-sm" id="btn-reset">Reset Run</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="shards-panel">
+      <div class="panel-head" id="shards-toggle">
+        <h2 class="panel-title">Perk Shards (<span id="shards-count">0/14</span>)</h2>
+        <span class="day-meta" id="shards-caret">Show</span>
+      </div>
+      <div id="shards-body" class="hidden"></div>
+    </section>
+
+    <section class="toolbar">
+      <div class="pills" id="filter-pills">
+        <button type="button" class="pill active" data-filter="all">All</button>
+        <button type="button" class="pill" data-filter="remaining">Remaining</button>
+        <button type="button" class="pill" data-filter="main">Main</button>
+        <button type="button" class="pill" data-filter="side">Side/Gig</button>
+        <button type="button" class="pill" data-filter="hustle">Hustle</button>
+        <button type="button" class="pill" data-filter="pl">PL</button>
+        <button type="button" class="pill" data-filter="zen">Bardo</button>
+        <button type="button" class="pill" data-filter="sleep">Sleep</button>
+        <button type="button" class="pill" data-filter="done">Done</button>
+      </div>
+      <div class="search-row">
+        <input type="search" id="search-box" placeholder="Filter quests, hustles, BaseIDs, days..." />
+      </div>
+    </section>
+
+    <section id="timeline-root"></section>
+  </main>
+
+  <footer>
+    <span>Summer of 2077 &middot; 49 Playable Days + 11-Day Recovery Gap</span>
+    <span>Offline-ready &middot; localStorage</span>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "abzy_summer2077_v2";
+    const TIMELINE = [{"id": "W0_Act1_Watson", "title": "Window 0: Act 1 Watson Lockdown (Days -3 to 0)", "days": [{"id": "day_-3", "dayNum": -3, "title": "Day -3", "guardrail": "Meet Dex, grab The Gift, clear Farrier St. and Pinewood St.", "items": [{"id": "q001_intro", "label": "The Rescue (q001_intro)", "type": "main", "note": ""}, {"id": "q001_02_dex", "label": "The Ride (q001_02_dex)", "type": "main", "note": ""}, {"id": "sq_q001_tbug", "label": "The Gift (sq_q001_tbug)", "type": "side", "note": ""}, {"id": "ma_wat_lch_02", "label": "Assault in Progress, Farrier St. (ma_wat_lch_02)", "type": "hustle", "note": "NCPD DISPATCHER | Little China"}, {"id": "ma_wat_kab_01", "label": "Assault in Progress, Pinewood St. (ma_wat_kab_01)", "type": "hustle", "note": "NCPD DISPATCHER | Kabuki"}, {"id": "sleep_-3", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_-2", "dayNum": -2, "title": "Day -2", "guardrail": "Pick up Robert Rainwater and Sogo Watanabe stops alongside Ganymede St., Playing for Keeps, and The Information.", "items": [{"id": "ma_wat_kab_12", "label": "Assault in Progress, Ganymede St. (ma_wat_kab_12)", "type": "hustle", "note": "NCPD DISPATCHER | Kabuki"}, {"id": "sts_wat_lch_05", "label": "Playing for Keeps (sts_wat_lch_05)", "type": "gig", "note": "T1 | Little China"}, {"id": "q004_braindance", "label": "The Information (q004_braindance)", "type": "main", "note": ""}, {"id": "sleep_-2", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_-1", "dayNum": -1, "title": "Day -1", "guardrail": "The Pickup auto-forwards to 22:00; go to Afterlife and pick 'got something to take care of first'.", "items": [{"id": "ma_wat_kab_06", "label": "Assault in Progress, Charter St. Industrial Site (ma_wat_kab_06)", "type": "hustle", "note": "NCPD DISPATCHER | Kabuki"}, {"id": "q003_maelstrom", "label": "The Pickup (q003_maelstrom)", "type": "main", "note": "Day -1: auto-fast-forwards to 22:00. Head to Afterlife and pick 'got something to take care of first' to hold The Heist until Day 0."}, {"id": "sleep_-1", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_0", "dayNum": 0, "title": "Day 0", "guardrail": "Chrome up first, then run The Heist. Followed by an 11-day off-camera recovery gap before Day 1.", "items": [{"id": "q005_heist", "label": "The Heist (q005_heist)", "type": "main", "note": "Day 0: chrome up first, then run The Heist. Followed by an 11-day off-camera recovery gap before Window 1 Day 1."}, {"id": "sleep_0", "label": "Go to Bed, V; 11-day recovery gap", "type": "sleep", "note": ""}]}]}, {"id": "W1_Act2_Grief_Clouds_Heywood", "title": "Window 1: Grief, Clouds & Early Heywood/Westbrook (Days 1 to 10)", "days": [{"id": "day_1", "dayNum": 1, "title": "Day 1", "guardrail": "Start Happy Together (Barry) immediately after waking; 24-48h emotional timer.", "items": [{"id": "q101_resurrection", "label": "Playing for Time (q101_resurrection)", "type": "main", "note": ""}, {"id": "mq010_barry", "label": "Happy Together (mq010_barry)", "type": "side", "note": ""}, {"id": "sleep_1", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_2", "dayNum": 2, "title": "Day 2", "guardrail": "Spot Gustavo Orta at Jackie's Ofrenda. Press Judy at Lizzie's to unlock Monster Hunt.", "items": [{"id": "sq018_jackie", "label": "Heroes (sq018_jackie)", "type": "side", "note": ""}, {"id": "q105_dollhouse_lizzies", "label": "Automatic Love (Part 1: Lizzie's Bar) (q105_dollhouse_lizzies)", "type": "main", "note": ""}, {"id": "sleep_2", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_3", "dayNum": 3, "title": "Day 3", "guardrail": "Clear Monster Hunt (Jotaro) before walking into Clouds for Woodman leverage.", "items": [{"id": "sts_wat_kab_07", "label": "Monster Hunt (sts_wat_kab_07)", "type": "gig", "note": "T1 | NIGHT CITY SCREAMSHEETS | Kabuki"}, {"id": "q105_dollhouse", "label": "Automatic Love (Part 2: Clouds) (q105_dollhouse)", "type": "main", "note": ""}, {"id": "q105_02_jigjig", "label": "The Space in Between (q105_02_jigjig)", "type": "main", "note": ""}, {"id": "sleep_3", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_4", "dayNum": 4, "title": "Day 4", "guardrail": "Complete Love Rollercoaster and pass Pacifica Serenity Bible Church before Disasterpiece.", "items": [{"id": "mq006_rollercoaster", "label": "Love Rollercoaster (mq006_rollercoaster)", "type": "side", "note": "Complete before Disasterpiece/Double Life (avoids lockout and 6:20 PM clock freeze). Pass by Pacifica Serenity Bible Church while in Coastview to unlock the BD recognition shortcut in Double Life."}, {"id": "q105_03_braindance_studio", "label": "Disasterpiece (q105_03_braindance_studio)", "type": "main", "note": ""}, {"id": "sleep_4", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_5", "dayNum": 5, "title": "Day 5", "guardrail": "Padre Tier 1 sweep and SOCA: Chapel.", "items": [{"id": "sts_hey_gle_04", "label": "Fifth Column (sts_hey_gle_04)", "type": "gig", "note": "T1 | The Glen"}, {"id": "sts_hey_gle_06", "label": "Life's Work (sts_hey_gle_06)", "type": "gig", "note": "T1 | The Glen"}, {"id": "sts_hey_rey_06", "label": "Jeopardy (sts_hey_rey_06)", "type": "gig", "note": "T1 | Vista del Rey"}, {"id": "ma_hey_gle_02", "label": "SOCA: Chapel (ma_hey_gle_02)", "type": "hustle", "note": "The Glen"}, {"id": "sleep_5", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_6", "dayNum": 6, "title": "Day 6", "guardrail": "Padre Tier 2 payoff; On a Tight Leash, Old Friends, and Gustavo Orta.", "items": [{"id": "sts_hey_spr_01", "label": "On a Tight Leash (sts_hey_spr_01)", "type": "gig", "note": "T1 | Wellsprings"}, {"id": "sts_hey_rey_08", "label": "Old Friends (sts_hey_rey_08)", "type": "gig", "note": "T2 | Vista del Rey"}, {"id": "sts_hey_rey_01", "label": "Bring Me the Head of Gustavo Orta (sts_hey_rey_01)", "type": "gig", "note": "T2 | NIGHT CITY SCREAMSHEETS | Vista del Rey"}, {"id": "sleep_6", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_7", "dayNum": 7, "title": "Day 7", "guardrail": "Regina early Watson sweep; Hippocratic Oath triggers SOCA: No License, No Problem after 24h.", "items": [{"id": "sts_wat_kab_02", "label": "Hippocratic Oath (sts_wat_kab_02)", "type": "gig", "note": "T1 | Northside"}, {"id": "sts_wat_nid_02", "label": "Many Ways to Skin a Cat (sts_wat_nid_02)", "type": "gig", "note": "T1 | Northside"}, {"id": "sts_wat_nid_05", "label": "Rite of Passage (sts_wat_nid_05)", "type": "gig", "note": "T1 | Northside"}, {"id": "sleep_7", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_8", "dayNum": 8, "title": "Day 8", "guardrail": "Clear No License, No Problem, Dirty Biz, Welcome to America, and Troublesome Neighbors.", "items": [{"id": "ma_wat_nid_06", "label": "SOCA: No License, No Problem (ma_wat_nid_06)", "type": "hustle", "note": "Northside"}, {"id": "sts_wat_nid_04", "label": "Dirty Biz (sts_wat_nid_04)", "type": "gig", "note": "T2 | Northside"}, {"id": "sts_wat_kab_102", "label": "Welcome to America, Comrade (sts_wat_kab_102)", "type": "gig", "note": "T2 | Kabuki"}, {"id": "sts_wat_kab_107", "label": "Troublesome Neighbors (sts_wat_kab_107)", "type": "gig", "note": "T2 | Kabuki"}, {"id": "sleep_8", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_9", "dayNum": 9, "title": "Day 9", "guardrail": "Finish Regina Tier 3 (Woman of La Mancha, Backs Against the Wall, Catch a Tyger's Toe) and meet Takemura.", "items": [{"id": "sts_wat_kab_08", "label": "Woman of La Mancha (sts_wat_kab_08)", "type": "gig", "note": "T3 | Kabuki"}, {"id": "sts_wat_kab_03", "label": "Backs Against the Wall (sts_wat_kab_03)", "type": "gig", "note": "T3 | Kabuki"}, {"id": "sts_wat_lch_01", "label": "Catch a Tyger's Toe (sts_wat_lch_01)", "type": "gig", "note": "T3 | Northside"}, {"id": "q112_01_old_friend", "label": "Down on the Street (q112_01_old_friend)", "type": "main", "note": ""}, {"id": "sleep_9", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_10", "dayNum": 10, "title": "Day 10", "guardrail": "Clear Wakako Tiers 1-3 through Wakako's Favorite (Chang-Hoon Nam prep for Phantom Liberty).", "items": [{"id": "sts_wbr_hil_07", "label": "Tyger and Vulture (sts_wbr_hil_07)", "type": "gig", "note": "T1 | Charter Hill"}, {"id": "sts_wbr_jpn_02", "label": "We Have Your Wife (sts_wbr_jpn_02)", "type": "gig", "note": "T1 | Japantown"}, {"id": "sts_wbr_jpn_01", "label": "Olive Branch (sts_wbr_jpn_01)", "type": "gig", "note": "T2 | Japantown"}, {"id": "sts_wbr_jpn_12", "label": "Greed Never Pays (sts_wbr_jpn_12)", "type": "gig", "note": "T2 | Japantown"}, {"id": "sts_wbr_hil_01", "label": "Until Death Do Us Part (sts_wbr_hil_01)", "type": "gig", "note": "T2 | Charter Hill"}, {"id": "sts_wbr_jpn_05", "label": "Wakako's Favorite (sts_wbr_jpn_05)", "type": "gig", "note": "T3 | Japantown"}, {"id": "sleep_10", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}]}, {"id": "W2_Badlands_Blackwall", "title": "Window 2: Badlands, Kang Tao EMP & The Blackwall (Days 11 to 17)", "days": [{"id": "day_11", "dayNum": 11, "title": "Day 11", "guardrail": "Ghost Town: decline Panam's detour after Nash; stick strictly to Rogue's contract.", "items": [{"id": "q103_warhead", "label": "Ghost Town (q103_warhead)", "type": "main", "note": "Decline Panam's detour after Nash; stick strictly to Rogue's contract."}, {"id": "ma_bls_ina_se1_02", "label": "Comrade Red (ma_bls_ina_se1_02)", "type": "hustle", "note": "NCPD DISPATCHER | Red Peaks"}, {"id": "ma_bls_ina_se1_12", "label": "Assault in Progress, Badlands (ma_bls_ina_se1_12)", "type": "hustle", "note": "NCPD DISPATCHER | Badlands"}, {"id": "sleep_11", "label": "Go to Bed, V; Sleep: Sunset Motel", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_12", "dayNum": 12, "title": "Day 12", "guardrail": "Kang Tao EMP and Hellman extraction; Relic collapse at Sunset Motel.", "items": [{"id": "q104_01_sabotage", "label": "Lightning Breaks (q104_01_sabotage)", "type": "main", "note": ""}, {"id": "q104_02_av_chase", "label": "Life During Wartime (q104_02_av_chase)", "type": "main", "note": ""}, {"id": "sleep_12", "label": "Go to Bed, V; Sleep: Sunset Motel", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_13", "dayNum": 13, "title": "Day 13", "guardrail": "Decompress after Hellman with Zen Master #1 (Earth Meditation).", "items": [{"id": "bardo_01_imagine", "label": "Bardo #1: Imagine (Earth Meditation) (bardo_01_imagine)", "type": "zen", "note": "BARDO COMMONS"}, {"id": "sleep_13", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_14", "dayNum": 14, "title": "Day 14", "guardrail": "Double Life (deferred after Hellman; automatic Relic-bleed cigarette) and Both Sides, Now; Watson Tier 4 gigs.", "items": [{"id": "q105_04_judys", "label": "Double Life (q105_04_judys)", "type": "main", "note": "Deferred to Window 2 after Hellman so Judy has several realistic days caring for Evelyn and V lights up automatically (Relic bleed). Starting another main job resumes the 6:20 PM clock if frozen."}, {"id": "sq026_01_suicide", "label": "Both Sides, Now (sq026_01_suicide)", "type": "side", "note": ""}, {"id": "sts_wat_nid_03", "label": "Flight of the Cheetah (sts_wat_nid_03)", "type": "gig", "note": "T4 | Northside"}, {"id": "sts_wat_kab_06", "label": "Shark in the Water (sts_wat_kab_06)", "type": "gig", "note": "T4 | Kabuki"}, {"id": "sleep_14", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_15", "dayNum": 15, "title": "Day 15", "guardrail": "Watson Tier 5 Last Login into Full Disclosure (CN-07 shard) and Delamain finale.", "items": [{"id": "sts_wat_kab_05", "label": "Last Login (sts_wat_kab_05)", "type": "gig", "note": "T5 | Kabuki"}, {"id": "mq024_sandra", "label": "Full Disclosure (mq024_sandra)", "type": "side", "note": ""}, {"id": "sq025b_delamain", "label": "Don't Lose Your Mind (sq025b_delamain)", "type": "side", "note": ""}, {"id": "sleep_15", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_16", "dayNum": 16, "title": "Day 16", "guardrail": "Pacifica prep and Voodoo Boys Chapel meet.", "items": [{"id": "ma_pac_cvi_10", "label": "Roadside Picnic (ma_pac_cvi_10)", "type": "hustle", "note": "NCPD DISPATCHER | Coastview"}, {"id": "sts_pac_cvi_02", "label": "Two Wrongs Makes Us Right (sts_pac_cvi_02)", "type": "gig", "note": "T1 | West Wind Estate"}, {"id": "q110_01_voodoo_boys", "label": "M'ap Tann Pèlen (q110_01_voodoo_boys)", "type": "main", "note": ""}, {"id": "sleep_16", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_17", "dayNum": 17, "title": "Day 17", "guardrail": "Grand Imperial Mall, Blackwall crossing, Songbird call, and Zen Master #2 (Water Meditation).", "items": [{"id": "q110_voodoo", "label": "I Walk the Line (q110_voodoo)", "type": "main", "note": ""}, {"id": "q110_03_cyberspace", "label": "Transmission (q110_03_cyberspace)", "type": "main", "note": ""}, {"id": "bardo_02_stairway", "label": "Bardo #2: Stairway to Heaven (Water Meditation) (bardo_02_stairway)", "type": "zen", "note": "BARDO COMMONS"}, {"id": "sleep_17", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}]}, {"id": "W3_MunicipalRot_Koch_Sinnerman", "title": "Window 3: Municipal Rot, Koch, Santo Domingo & Sinnerman (Days 18 to 29)", "days": [{"id": "day_18", "dayNum": 18, "title": "Day 18", "guardrail": "I Fought the Law (Peralez/River) and Riders on the Storm (built-in overnight haboob).", "items": [{"id": "sq012_lost_girl", "label": "I Fought the Law (sq012_lost_girl)", "type": "side", "note": ""}, {"id": "sq004_riders_on_the_storm", "label": "Riders on the Storm (sq004_riders_on_the_storm)", "type": "side", "note": ""}, {"id": "sleep_18", "label": "Go to Bed, V; Sleep: Farmhouse", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_19", "dayNum": 19, "title": "Day 19", "guardrail": "Ex-Factor: decline Judy's Clouds takeover. Losing My Religion: strictly non-lethal rescue.", "items": [{"id": "sq026_02_maiko", "label": "Ex-Factor (sq026_02_maiko)", "type": "side", "note": "Decline to help Judy with the Clouds takeover (ends Judy's arc early; no Talkin' 'bout a Revolution or Pisces)."}, {"id": "mq032_sacrum", "label": "Sacrum Profanum / Losing My Religion (mq032_sacrum)", "type": "side", "note": "Strictly non-lethal rescue to unlock the Cherry Blossom Market engram/soul debate in Window 5."}, {"id": "sleep_19", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_20", "dayNum": 20, "title": "Day 20", "guardrail": "Save Randy in The Hunt; skip Following the River for clean platonic closure.", "items": [{"id": "sq021_sick_dreams", "label": "The Hunt (sq021_sick_dreams)", "type": "side", "note": ""}, {"id": "sleep_20", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_21", "dayNum": 21, "title": "Day 21", "guardrail": "SOCA: Arroyo (Darius Miles) straight into Serious Side Effects (Dewdrop Inn).", "items": [{"id": "ma_std_arr_03", "label": "SOCA: Arroyo (ma_std_arr_03)", "type": "hustle", "note": "Arroyo"}, {"id": "sts_std_arr_01", "label": "Serious Side Effects (sts_std_arr_01)", "type": "gig", "note": "T1 | NIGHT CITY SCREAMSHEETS | Arroyo"}, {"id": "sleep_21", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_22", "dayNum": 22, "title": "Day 22", "guardrail": "Rancho Coronado Assault into Error 404.", "items": [{"id": "ma_std_rcr_01", "label": "Assault in Progress, Rancho Coronado (ma_std_rcr_01)", "type": "hustle", "note": "NCPD DISPATCHER | Rancho Coronado"}, {"id": "sts_std_rcr_04", "label": "Error 404 (sts_std_rcr_04)", "type": "gig", "note": "T1 | Rancho Coronado"}, {"id": "sleep_22", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_23", "dayNum": 23, "title": "Day 23", "guardrail": "Full Joanne Koch paper trail across North Oak and Downtown before confronting her.", "items": [{"id": "ma_wbr_nok_04", "label": "Assault in Progress, North Oak (ma_wbr_nok_04)", "type": "hustle", "note": "NCPD DISPATCHER | North Oak"}, {"id": "ma_wbr_nok_05", "label": "SOCA: Privacy Policy Violation (ma_wbr_nok_05)", "type": "hustle", "note": "North Oak"}, {"id": "ma_cct_dtn_09", "label": "Assault in Progress, Downtown (ma_cct_dtn_09)", "type": "hustle", "note": "NCPD DISPATCHER | Downtown"}, {"id": "ma_cct_dtn_14", "label": "Assault in Progress, Downtown (ma_cct_dtn_14)", "type": "hustle", "note": "NCPD DISPATCHER | Downtown"}, {"id": "ma_cct_dtn_15", "label": "Assault in Progress, Downtown (ma_cct_dtn_15)", "type": "hustle", "note": "NCPD DISPATCHER | Downtown"}, {"id": "sleep_23", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_24", "dayNum": 24, "title": "Day 24", "guardrail": "Dino Tiers 1-2 gatekeepers unlocking Guinea Pigs.", "items": [{"id": "sts_cct_dtn_03", "label": "A Lack of Empathy (sts_cct_dtn_03)", "type": "gig", "note": "T1 | Corpo Plaza"}, {"id": "sts_cct_dtn_02", "label": "An Inconvenient Killer (sts_cct_dtn_02)", "type": "gig", "note": "T2 | Downtown"}, {"id": "sts_cct_cpz_01", "label": "Serial Suicide (sts_cct_cpz_01)", "type": "gig", "note": "T2 | Corpo Plaza"}, {"id": "sleep_24", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_25", "dayNum": 25, "title": "Day 25", "guardrail": "Settle Joanne Koch in Guinea Pigs; open Sinnerman.", "items": [{"id": "sts_cct_dtn_04", "label": "Guinea Pigs (sts_cct_dtn_04)", "type": "gig", "note": "T3 | NIGHT CITY SCREAMSHEETS | Downtown"}, {"id": "sq023_hit_order", "label": "Sinnerman (sq023_hit_order)", "type": "side", "note": ""}, {"id": "sleep_25", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_26", "dayNum": 26, "title": "Day 26", "guardrail": "Complete Sinnerman arc and Bardo #6 reflection.", "items": [{"id": "sq023_bd_passion", "label": "There Is A Light That Never Goes Out (sq023_bd_passion)", "type": "side", "note": ""}, {"id": "sq023_real_passion", "label": "They Won't Go When I Go (sq023_real_passion)", "type": "side", "note": ""}, {"id": "bardo_06_sinnerman", "label": "Bardo #6: Post-Sinnerman Reflection (bardo_06_sinnerman)", "type": "zen", "note": "BARDO COMMONS"}, {"id": "sleep_26", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_27", "dayNum": 27, "title": "Day 27", "guardrail": "Dream On payoff with Peralez and Mr. Blue Eyes.", "items": [{"id": "sq006_dream_on", "label": "Dream On (sq006_dream_on)", "type": "side", "note": ""}, {"id": "sleep_27", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_28", "dayNum": 28, "title": "Day 28", "guardrail": "With a Little Help from My Friends: reject Panam's plan and tell Saul. Clear Watson Tier 6 gigs.", "items": [{"id": "sq027_01_basilisk_convoy", "label": "With a Little Help from My Friends (sq027_01_basilisk_convoy)", "type": "side", "note": "Reject Panam's Militech convoy plan and inform Saul (no Queen of the Highway; Saul later gifts Shion 'Bonewrecker')."}, {"id": "sts_wat_kab_101", "label": "Small Man, Big Evil (sts_wat_kab_101)", "type": "gig", "note": "T5 | Kabuki"}, {"id": "sts_wat_lch_03", "label": "Bloodsport (sts_wat_lch_03)", "type": "gig", "note": "T6 | Little China"}, {"id": "sts_wat_nid_07", "label": "Scrolls before Swine (sts_wat_nid_07)", "type": "gig", "note": "T6 | Northside"}, {"id": "sleep_28", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_29", "dayNum": 29, "title": "Day 29", "guardrail": "Gimme Danger after dark at Arasaka Industrial Park before entering Dogtown.", "items": [{"id": "q112_02_industrial_park", "label": "Gimme Danger (q112_02_industrial_park)", "type": "main", "note": ""}, {"id": "sleep_29", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}]}, {"id": "W4_Dogtown_PL", "title": "Window 4: Dogtown / Phantom Liberty (Days 30 to 37)", "days": [{"id": "day_30", "dayNum": 30, "title": "Day 30", "guardrail": "Enter Dogtown before Play It Safe. Extract President Myers to Kress St.", "items": [{"id": "q301_crash", "label": "Dog Eat Dog (q301_crash)", "type": "pl", "note": ""}, {"id": "q301_finding_myers", "label": "Hole in the Sky (q301_finding_myers)", "type": "pl", "note": ""}, {"id": "q301_q302_rescue_myers", "label": "Spider and the Fly (q301_q302_rescue_myers)", "type": "pl", "note": ""}, {"id": "sleep_30", "label": "Go to Bed, V; Sleep: Kress St.", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_31", "dayNum": 31, "title": "Day 31", "guardrail": "Lucretia My Reflection starts the 2-day Reed wait window; start ICA: Voodoo Boys and Prototype.", "items": [{"id": "q302_reed", "label": "Lucretia My Reflection (q302_reed)", "type": "pl", "note": "Use the built-in 2-day wait window after Myers & Reed depart to clear ICA: Voodoo Boys and Mr. Hands' Tier 2 gigs (pre-satisfying Hands' 3-gig gate for Get It Together)."}, {"id": "we_ep1_05", "label": "ICA: Voodoo Boys (we_ep1_05)", "type": "pl", "note": "Dogtown"}, {"id": "sts_ep1_04", "label": "Prototype in the Scraper (sts_ep1_04)", "type": "pl", "note": "T2 | Dogtown"}, {"id": "sleep_31", "label": "Go to Bed, V; Sleep: Kress St.", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_32", "dayNum": 32, "title": "Day 32", "guardrail": "Use the 2-day wait window to finish Mr. Hands' Tier 2 gigs (pre-satisfies Get It Together gate).", "items": [{"id": "sts_ep1_01", "label": "Dogtown Saints (sts_ep1_01)", "type": "pl", "note": "T2 | Dogtown"}, {"id": "sts_ep1_10", "label": "Waiting for Dodger (sts_ep1_10)", "type": "pl", "note": "T2 | Coastview"}, {"id": "sts_ep1_12", "label": "Treating Symptoms (sts_ep1_12)", "type": "pl", "note": "T2 | Dogtown"}, {"id": "sleep_32", "label": "Go to Bed, V; Sleep: Kress St.", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_33", "dayNum": 33, "title": "Day 33", "guardrail": "The Damned, Get It Together, and ICA: BARGHEST.", "items": [{"id": "q303_baron", "label": "The Damned (q303_baron)", "type": "pl", "note": ""}, {"id": "q303_hands", "label": "Get It Together (q303_hands)", "type": "pl", "note": ""}, {"id": "we_ep1_01", "label": "ICA: BARGHEST (we_ep1_01)", "type": "pl", "note": "Dogtown / West Wind Estate"}, {"id": "sleep_33", "label": "Go to Bed, V; Sleep: Kress St.", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_34", "dayNum": 34, "title": "Day 34", "guardrail": "Jason Foreman, Talent Academy (Koch callback), and Black Sapphire infiltration.", "items": [{"id": "sts_ep1_03", "label": "The Man Who Killed Jason Foreman (sts_ep1_03)", "type": "pl", "note": "T3 | Dogtown"}, {"id": "sts_ep1_13", "label": "Talent Academy (sts_ep1_13)", "type": "pl", "note": "T3 | Dogtown"}, {"id": "q303_songbird", "label": "You Know My Name (q303_songbird)", "type": "pl", "note": ""}, {"id": "sleep_34", "label": "Go to Bed, V; Sleep: Kress St.", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_35", "dayNum": 35, "title": "Day 35", "guardrail": "Firestarter: side with Reed to lock in the Cynosure route.", "items": [{"id": "q304_stadium", "label": "Birds with Broken Wings (q304_stadium)", "type": "pl", "note": ""}, {"id": "q304_netrunners", "label": "I've Seen That Face Before (q304_netrunners)", "type": "pl", "note": ""}, {"id": "q304_deal", "label": "Firestarter (q304_deal)", "type": "pl", "note": "Side with Reed during Firestarter to lock in the Cynosure route."}, {"id": "sleep_35", "label": "Go to Bed, V; Sleep: Kress St.", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_36", "dayNum": 36, "title": "Day 36", "guardrail": "Cynosure: King of Cups (mercy-kill Songbird). Loot Erebus spec, Canto Mk.6 spec [714212], and Cerberus Core.", "items": [{"id": "q305_prison_convoy", "label": "Black Steel In The Hour of Chaos (q305_prison_convoy)", "type": "pl", "note": ""}, {"id": "q305_bunker", "label": "Somewhat Damaged (q305_bunker)", "type": "pl", "note": "King of Cups: grant Songbird's final request in Cynosure so neither Myers/NUSA nor Mr. Blue Eyes controls a living Blackwall conduit."}, {"id": "sleep_36", "label": "Go to Bed, V; Sleep: Kress St.", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_37", "dayNum": 37, "title": "Day 37", "guardrail": "Run This Town succession cleanup; return to Night City.", "items": [{"id": "mq304_succession", "label": "Run This Town (mq304_succession)", "type": "pl", "note": ""}, {"id": "sleep_37", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}]}, {"id": "W5_Parade_Kuyo_Temperance", "title": "Window 5: Parade, Tapeworm, Bardo #5 (Monks), Samurai Kuyo & Temperance (Days 38 to 45)", "days": [{"id": "day_38", "dayNum": 38, "title": "Day 38", "guardrail": "Zen Master #3 (Fire Meditation) and final Watson NCPD breadcrumbs.", "items": [{"id": "bardo_03_poem", "label": "Bardo #3: Poem of the Atoms (Fire Meditation) (bardo_03_poem)", "type": "zen", "note": "BARDO COMMONS"}, {"id": "ma_wat_lch_09", "label": "Assault in Progress, Brookland St. (ma_wat_lch_09)", "type": "hustle", "note": "NCPD DISPATCHER | Little China"}, {"id": "ma_wat_nid_20", "label": "Assault in Progress, Milagro Terrace (ma_wat_nid_20)", "type": "hustle", "note": "NCPD DISPATCHER | Northside"}, {"id": "sleep_38", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_39", "dayNum": 39, "title": "Day 39", "guardrail": "Dashi Parade (Play It Safe) and Search and Destroy.", "items": [{"id": "q112_03_dashi_parade", "label": "Play It Safe (q112_03_dashi_parade)", "type": "main", "note": ""}, {"id": "q112_04_hideout", "label": "Search and Destroy (q112_04_hideout)", "type": "main", "note": ""}, {"id": "sleep_39", "label": "Go to Bed, V; Sleep: Sunset Motel", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_40", "dayNum": 40, "title": "Day 40", "guardrail": "Tapeworm hinge unlocks Bardo #5 (Cherry Blossom Market monks; requires non-lethal Day 19).", "items": [{"id": "sq032_tapeworm", "label": "Tapeworm (sq032_tapeworm)", "type": "side", "note": ""}, {"id": "bardo_05_monks", "label": "Bardo #5: Cherry Blossom Market Monks (Pre-Chippin' In) (bardo_05_monks)", "type": "zen", "note": "BARDO COMMONS"}, {"id": "sleep_40", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_41", "dayNum": 41, "title": "Day 41", "guardrail": "Clear final Regina Tier 7-8 gigs (Lousy Kleppers, Freedom of the Press, Fixer/Merc/Soldier/Spy).", "items": [{"id": "sts_wat_nid_06", "label": "Lousy Kleppers (sts_wat_nid_06)", "type": "gig", "note": "T7 | Northside"}, {"id": "sts_wat_nid_12", "label": "Freedom of the Press (sts_wat_nid_12)", "type": "gig", "note": "T7 | Northside"}, {"id": "sts_wat_kab_04", "label": "Fixer, Merc, Soldier, Spy (sts_wat_kab_04)", "type": "gig", "note": "T8 | Kabuki"}, {"id": "sleep_41", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_42", "dayNum": 42, "title": "Day 42", "guardrail": "Chippin' In: CRITICAL 3-line Oil Fields lock for Reaper. Follow with Zen Master #4 (Air Meditation).", "items": [{"id": "sq031_rogue", "label": "Chippin' In (sq031_rogue)", "type": "side", "note": ""}, {"id": "bardo_04_meetings", "label": "Bardo #4: Meetings Along the Edge (Air Meditation) (bardo_04_meetings)", "type": "zen", "note": "BARDO COMMONS"}, {"id": "sleep_42", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_43", "dayNum": 43, "title": "Day 43", "guardrail": "Blistering Love (Rogue stays alive by going solo on Day 45) and Holdin' On.", "items": [{"id": "sq031_cinema", "label": "Blistering Love (sq031_cinema)", "type": "side", "note": ""}, {"id": "sq011_kerry", "label": "Holdin' On (sq011_kerry)", "type": "side", "note": ""}, {"id": "sleep_43", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_44", "dayNum": 44, "title": "Day 44", "guardrail": "Second Conflict and A Like Supreme (Samurai kuyo offering).", "items": [{"id": "sq011_johnny", "label": "Second Conflict (sq011_johnny)", "type": "side", "note": ""}, {"id": "sq011_concert", "label": "A Like Supreme (sq011_concert)", "type": "side", "note": ""}, {"id": "sleep_44", "label": "Go to Bed, V; Sleep: H10", "type": "sleep", "note": "24h sleep anchor"}]}, {"id": "day_45", "dayNum": 45, "title": "Day 45", "guardrail": "Nocturne Op55N1: wait 5:08 real-time on Misty's rooftop for (Don't Fear) The Reaper -> New Dawn Fades. 15 days left on 60-day clock.", "items": [{"id": "02_sickness", "label": "Nocturne Op55N1 (02_sickness)", "type": "main", "note": ""}, {"id": "09_solo", "label": "(Don't Fear) The Reaper (09_solo)", "type": "main", "note": ""}, {"id": "q204_reborn", "label": "New Dawn Fades (q204_reborn)", "type": "main", "note": ""}, {"id": "sleep_45", "label": "Go to Bed, V; End of 45-Day Run", "type": "sleep", "note": ""}]}]}];
+    const PERK_SHARDS = [{"name": "Perk Shard - Warehouse", "district": "Watson", "activity": "-", "missable": false}, {"name": "Perk Shard - Car Trunk", "district": "Westbrook", "activity": "Assault in Progress", "missable": false}, {"name": "Perk Shard - Garage", "district": "Heywood", "activity": "Assault In Progress", "missable": false}, {"name": "Perk Shard - Cooling Installation", "district": "City Center", "activity": "-", "missable": false}, {"name": "Perk Shard - Memorial Park", "district": "City Center", "activity": "Assault In Progress", "missable": false}, {"name": "Perk Shard - Arasaka Industrial Park", "district": "Santo Domingo", "activity": "-", "missable": false}, {"name": "Perk Shard - Arroyo", "district": "Santo Domingo", "activity": "Assault In Progress", "missable": false}, {"name": "Perk Shard - Arroyo (during Clampdown job)", "district": "Santo Domingo", "activity": "", "missable": false}, {"name": "Perk Shard - Welcome to Night City", "district": "Santo Domingo", "activity": "Welcome To Night City", "missable": false}, {"name": "Perk Shard - Road to Edgewood Farm", "district": "The Badlands", "activity": "-", "missable": false}, {"name": "Perk Shard - Badlands Camp", "district": "The Badlands", "activity": "Organized Crime Activity", "missable": false}, {"name": "Perk Shard - Petrochem Stadium Garage", "district": "Dogtown", "activity": "Dog Eats Dog. The first mission where you are entering Dogtown.", "missable": true}, {"name": "Perk Shard - Petrochem Stadium Junk Vendor", "district": "Dogtown", "activity": "-", "missable": false}, {"name": "Perk Shard - Longshore Stacks", "district": "Dogtown", "activity": "-", "missable": false}];
+
+    const DEFAULT_STATE = {
+      done: {},
+      perkShards: {},
+      flags: {
+        blackwall: "Undecided",
+        takemura: "Saved",
+        jotaro: false,
+        coaster: false,
+        nash: false,
+        exfactor: false,
+        monks: false,
+        saul: false,
+        cynosure: false,
+        reaper: false
+      },
+      custom: [],
+      collapsedActs: {},
+      collapsedDays: {},
+      hideDone: false,
+      filter: "all",
+      search: ""
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          flags: { ...DEFAULT_STATE.flags, ...(parsed.flags || {}) },
+          done: parsed.done || {},
+          perkShards: parsed.perkShards || {},
+          custom: Array.isArray(parsed.custom) ? parsed.custom : [],
+          collapsedActs: parsed.collapsedActs || {},
+          collapsedDays: parsed.collapsedDays || {}
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+
+    function tryImportHash() {
+      const h = location.hash || "";
+      if (!h.startsWith("#s=")) return;
+      try {
+        const b64 = h.slice(3).replace(/-/g, "+").replace(/_/g, "/");
+        const json = decodeURIComponent(escape(atob(b64)));
+        const incoming = JSON.parse(json);
+        if (incoming && typeof incoming === "object") {
+          const hasLocal = Object.keys(state.done).length > 0 || Object.keys(state.perkShards).length > 0 || state.custom.length > 0;
+          if (!hasLocal || confirm("Import shared timeline progress from URL?")) {
+            state.done = incoming.done || {};
+            state.perkShards = incoming.perkShards || {};
+            state.flags = { ...DEFAULT_STATE.flags, ...(incoming.flags || {}) };
+            state.custom = Array.isArray(incoming.custom) ? incoming.custom : [];
+            saveState();
+            showToast("Imported progress from URL");
+          }
+          history.replaceState(null, "", location.pathname + location.search);
+        }
+      } catch {
+        showToast("Invalid sync URL");
+      }
+    }
+
+    function allItems() {
+      const list = [];
+      for (const act of TIMELINE) {
+        for (const day of act.days) {
+          for (const item of day.items) {
+            list.push({ ...item, dayNum: day.dayNum, dayTitle: day.title });
+          }
+        }
+      }
+      for (const c of state.custom) {
+        list.push({ ...c, dayNum: 99, dayTitle: "Custom Tasks" });
+      }
+      return list;
+    }
+
+    function itemMatchesFilter(item) {
+      const isDone = !!state.done[item.id];
+      if (state.hideDone && isDone) return false;
+      if (state.filter === "remaining" && isDone) return false;
+      if (state.filter === "done" && !isDone) return false;
+      if (state.filter === "main" && item.type !== "main") return false;
+      if (state.filter === "side" && item.type !== "side" && item.type !== "gig") return false;
+      if (state.filter === "hustle" && item.type !== "hustle") return false;
+      if (state.filter === "pl" && item.type !== "pl") return false;
+      if (state.filter === "zen" && item.type !== "zen") return false;
+      if (state.filter === "sleep" && item.type !== "sleep") return false;
+      if (state.search) {
+        const q = state.search.toLowerCase();
+        const hay = `${item.label} ${item.note || ""} ${item.dayTitle || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function updateHUD() {
+      const items = allItems();
+      const total = items.length;
+      const doneCount = items.filter(i => !!state.done[i.id]).length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      document.getElementById("hud-pct").textContent = `${pct}%`;
+      document.getElementById("hud-count").textContent = `${doneCount} / ${total}`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+
+      let curDay = null;
+      for (const act of TIMELINE) {
+        for (const day of act.days) {
+          if (day.items.some(i => !state.done[i.id])) {
+            curDay = day;
+            break;
+          }
+        }
+        if (curDay) break;
+      }
+      if (!curDay) {
+        document.getElementById("hud-day").textContent = "Complete";
+        document.getElementById("hud-relic").textContent = "15d Left";
+      } else {
+        document.getElementById("hud-day").textContent = `Day ${curDay.dayNum}`;
+        document.getElementById("hud-relic").textContent = curDay.dayNum <= 0 ? "Pre-Heist" : `${60 - curDay.dayNum}d Left`;
+      }
+    }
+
+    function tagLabel(t) {
+      return ({ main: "Main", side: "Side", gig: "Gig", hustle: "Hustle", pl: "PL", zen: "Bardo", sleep: "Go to Bed, V", custom: "Custom" })[t] || t;
+    }
+
+    function renderShards() {
+      const wrap = document.getElementById("shards-body");
+      wrap.innerHTML = "";
+      let done = 0;
+      PERK_SHARDS.forEach((ps, idx) => {
+        const key = `ps_${idx}`;
+        const isDone = !!state.perkShards[key];
+        if (isDone) done += 1;
+        const row = document.createElement("label");
+        row.className = `task-row${isDone ? " is-done" : ""}`;
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = isDone;
+        cb.addEventListener("change", () => {
+          if (cb.checked) state.perkShards[key] = true;
+          else delete state.perkShards[key];
+          saveState();
+          renderShards();
+        });
+        const content = document.createElement("div");
+        content.className = "task-content";
+        const miss = ps.missable ? `<span class="tag missable">Missable</span>` : "";
+        content.innerHTML = `<div class="task-top"><span class="task-label">${ps.name}</span>${miss}</div><div class="task-note">${ps.district} | ${ps.activity}</div>`;
+        row.appendChild(cb);
+        row.appendChild(content);
+        wrap.appendChild(row);
+      });
+      document.getElementById("shards-count").textContent = `${done}/${PERK_SHARDS.length}`;
+    }
+
+    function render() {
+      const root = document.getElementById("timeline-root");
+      root.innerHTML = "";
+      const sections = [...TIMELINE];
+      if (state.custom.length > 0) {
+        sections.push({
+          id: "custom",
+          title: "Custom Tasks & Reminders",
+          days: [{ id: "custom_day", dayNum: 99, title: "Personal Checklist", guardrail: "", items: state.custom }]
+        });
+      }
+
+      for (const act of sections) {
+        const visibleDays = [];
+        for (const day of act.days) {
+          const dayItems = day.items.map(i => ({ ...i, dayTitle: day.title })).filter(itemMatchesFilter);
+          if (dayItems.length > 0) visibleDays.push({ ...day, visibleItems: dayItems });
+        }
+        if (visibleDays.length === 0) continue;
+
+        const actEl = document.createElement("div");
+        actEl.className = "act-card" + (state.collapsedActs[act.id] ? " collapsed" : "");
+        actEl.dataset.actId = act.id;
+        const actDone = act.days.reduce((a, d) => a + d.items.filter(i => state.done[i.id]).length, 0);
+        const actTotal = act.days.reduce((a, d) => a + d.items.length, 0);
+
+        const actHead = document.createElement("div");
+        actHead.className = "act-head";
+        actHead.innerHTML = `<h2>${act.title}</h2><span class="day-meta">${actDone}/${actTotal}</span>`;
+        actHead.addEventListener("click", () => {
+          state.collapsedActs[act.id] = !state.collapsedActs[act.id];
+          saveState();
+          actEl.classList.toggle("collapsed");
+        });
+        actEl.appendChild(actHead);
+
+        const actBody = document.createElement("div");
+        actBody.className = "act-body";
+
+        for (const day of visibleDays) {
+          const dayEl = document.createElement("div");
+          dayEl.className = "day-card" + (state.collapsedDays[day.id] ? " collapsed" : "");
+          dayEl.dataset.dayId = day.id;
+          const dDone = day.items.filter(i => state.done[i.id]).length;
+
+          const dHead = document.createElement("div");
+          dHead.className = "day-head";
+          dHead.innerHTML = `<span class="day-title">${day.title}</span><span class="day-meta">${dDone}/${day.items.length}</span>`;
+          dHead.addEventListener("click", () => {
+            state.collapsedDays[day.id] = !state.collapsedDays[day.id];
+            saveState();
+            dayEl.classList.toggle("collapsed");
+          });
+          dayEl.appendChild(dHead);
+
+          if (day.guardrail) {
+            const gEl = document.createElement("div");
+            gEl.className = "day-guard";
+            gEl.textContent = day.guardrail;
+            dayEl.appendChild(gEl);
+          }
+
+          const itemsWrap = document.createElement("div");
+          itemsWrap.className = "day-items";
+          for (const item of day.visibleItems) {
+            const isDone = !!state.done[item.id];
+            const row = document.createElement("label");
+            row.className = `task-row${isDone ? " is-done" : ""}${item.type === "sleep" ? " is-sleep" : ""}`;
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = isDone;
+            cb.addEventListener("change", () => {
+              if (cb.checked) state.done[item.id] = true;
+              else delete state.done[item.id];
+              saveState();
+              render();
+            });
+            const content = document.createElement("div");
+            content.className = "task-content";
+            content.innerHTML = `<div class="task-top"><span class="task-label">${item.label}</span><span class="tag ${item.type}">${tagLabel(item.type)}</span></div>${item.note ? `<div class="task-note">${item.note}</div>` : ""}`;
+            row.appendChild(cb);
+            row.appendChild(content);
+            itemsWrap.appendChild(row);
+          }
+          dayEl.appendChild(itemsWrap);
+          actBody.appendChild(dayEl);
+        }
+        actEl.appendChild(actBody);
+        root.appendChild(actEl);
+      }
+
+      if (root.children.length === 0) {
+        root.innerHTML = `<div class="panel"><p class="tagline">No matching tasks for this filter.</p></div>`;
+      }
+      updateHUD();
+    }
+
+    function syncFlagsUI() {
+      for (const [elId, key] of [["flag-blackwall", "blackwall"], ["flag-takemura", "takemura"]]) {
+        document.getElementById(elId).value = state.flags[key] || DEFAULT_STATE.flags[key];
+      }
+      for (const [elId, key] of [
+        ["g-jotaro", "jotaro"], ["g-coaster", "coaster"], ["g-nash", "nash"], ["g-exfactor", "exfactor"],
+        ["g-monks", "monks"], ["g-saul", "saul"], ["g-cynosure", "cynosure"], ["g-reaper", "reaper"]
+      ]) {
+        document.getElementById(elId).checked = !!state.flags[key];
+      }
+    }
+
+    function bindFlags() {
+      syncFlagsUI();
+      for (const [elId, key] of [["flag-blackwall", "blackwall"], ["flag-takemura", "takemura"]]) {
+        const el = document.getElementById(elId);
+        el.addEventListener("change", () => { state.flags[key] = el.value; saveState(); showToast("Flag saved"); });
+      }
+      for (const [elId, key] of [
+        ["g-jotaro", "jotaro"], ["g-coaster", "coaster"], ["g-nash", "nash"], ["g-exfactor", "exfactor"],
+        ["g-monks", "monks"], ["g-saul", "saul"], ["g-cynosure", "cynosure"], ["g-reaper", "reaper"]
+      ]) {
+        const el = document.getElementById(elId);
+        el.addEventListener("change", () => { state.flags[key] = el.checked; saveState(); showToast("Guardrail saved"); });
+      }
+      document.getElementById("flags-toggle").addEventListener("click", () => {
+        const hidden = document.getElementById("flags-body").classList.toggle("hidden");
+        document.getElementById("flags-caret").textContent = hidden ? "Show" : "Hide";
+      });
+      document.getElementById("shards-toggle").addEventListener("click", () => {
+        const hidden = document.getElementById("shards-body").classList.toggle("hidden");
+        document.getElementById("shards-caret").textContent = hidden ? "Show" : "Hide";
+      });
+      document.getElementById("custom-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("custom-input");
+        const text = input.value.trim();
+        if (!text) return;
+        state.custom.push({ id: "c_" + Date.now().toString(36), label: text, type: "custom", note: "Custom reminder" });
+        input.value = "";
+        saveState();
+        render();
+        showToast("Added custom task");
+      });
+    }
+
+    function bindControls() {
+      let timerSec = 308;
+      let timerHandle = null;
+      const timerEl = document.getElementById("reaper-timer");
+      const startBtn = document.getElementById("btn-timer-start");
+      function fmt(s) { return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+      startBtn.addEventListener("click", () => {
+        if (timerHandle) {
+          clearInterval(timerHandle);
+          timerHandle = null;
+          startBtn.textContent = "Start";
+        } else {
+          startBtn.textContent = "Pause";
+          timerHandle = setInterval(() => {
+            if (timerSec > 0) {
+              timerSec -= 1;
+              timerEl.textContent = fmt(timerSec);
+            } else {
+              clearInterval(timerHandle);
+              timerHandle = null;
+              startBtn.textContent = "Done";
+              showToast("5:08 elapsed; Johnny should propose solo raid!");
+            }
+          }, 1000);
+        }
+      });
+      document.getElementById("btn-timer-reset").addEventListener("click", () => {
+        if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+        timerSec = 308;
+        timerEl.textContent = fmt(timerSec);
+        startBtn.textContent = "Start";
+      });
+
+      const hideBtn = document.getElementById("btn-hide-done");
+      hideBtn.classList.toggle("active", !!state.hideDone);
+      hideBtn.addEventListener("click", () => {
+        state.hideDone = !state.hideDone;
+        hideBtn.classList.toggle("active", state.hideDone);
+        saveState();
+        render();
+      });
+
+      document.getElementById("btn-jump").addEventListener("click", () => {
+        const nextRow = document.querySelector("#timeline-root .task-row:not(.is-done)");
+        if (!nextRow) { showToast("All visible tasks completed!"); return; }
+        const actEl = nextRow.closest(".act-card");
+        const dayEl = nextRow.closest(".day-card");
+        let changed = false;
+        if (actEl && actEl.classList.contains("collapsed")) {
+          actEl.classList.remove("collapsed");
+          delete state.collapsedActs[actEl.dataset.actId];
+          changed = true;
+        }
+        if (dayEl && dayEl.classList.contains("collapsed")) {
+          dayEl.classList.remove("collapsed");
+          delete state.collapsedDays[dayEl.dataset.dayId];
+          changed = true;
+        }
+        if (changed) saveState();
+        nextRow.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      document.querySelectorAll("#filter-pills .pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === state.filter);
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          document.querySelectorAll("#filter-pills .pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          saveState();
+          render();
+        });
+      });
+
+      const searchBox = document.getElementById("search-box");
+      searchBox.value = state.search || "";
+      searchBox.addEventListener("input", () => { state.search = searchBox.value.trim(); render(); });
+
+      document.getElementById("btn-copy-sync").addEventListener("click", async () => {
+        const payload = { done: state.done, perkShards: state.perkShards, flags: state.flags, custom: state.custom };
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        const url = `${location.href.split("#")[0]}#s=${b64}`;
+        try { await navigator.clipboard.writeText(url); showToast("Sync URL copied"); }
+        catch { prompt("Copy your sync URL:", url); }
+      });
+
+      document.getElementById("btn-export").addEventListener("click", () => {
+        const payload = { done: state.done, perkShards: state.perkShards, flags: state.flags, custom: state.custom };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "summer-of-2077-progress.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      const importFile = document.getElementById("import-file");
+      document.getElementById("btn-import").addEventListener("click", () => importFile.click());
+      importFile.addEventListener("change", async () => {
+        const file = importFile.files && importFile.files[0];
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          state.done = data.done || {};
+          state.perkShards = data.perkShards || {};
+          state.flags = { ...DEFAULT_STATE.flags, ...(data.flags || {}) };
+          state.custom = Array.isArray(data.custom) ? data.custom : [];
+          saveState();
+          syncFlagsUI();
+          renderShards();
+          render();
+          showToast("Imported JSON progress");
+        } catch {
+          showToast("Invalid JSON file");
+        }
+        importFile.value = "";
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        if (!confirm("Reset all timeline progress, perk shards, and custom tasks?")) return;
+        state = structuredClone(DEFAULT_STATE);
+        saveState();
+        syncFlagsUI();
+        renderShards();
+        render();
+        showToast("Run reset");
+      });
+    }
+
+    tryImportHash();
+    bindFlags();
+    bindControls();
+    renderShards();
+    render();
+  </script>
+</body>
+</html>
